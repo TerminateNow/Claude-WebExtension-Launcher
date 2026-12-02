@@ -1,8 +1,8 @@
 # Installs the latest Claude through the launcher on every OS and checks that the
 # patched Claude starts, loads every extension and stays up (scripts/smoke-test.sh).
-# Claude updates arrive on their own schedule and can break the patching without any
-# change here (issue #68), so this also runs daily; a failed scheduled run emails the
-# repository owner.
+# Upstream also runs this daily, to catch a Claude update breaking the patching (issue
+# #68). This fork doesn't: the fix would come from upstream anyway, and a daily failure
+# emails the owner. Run it from the Actions tab (Run workflow) when in doubt.
 name: Smoke test
 
 on:
@@ -10,8 +10,6 @@ on:
     branches: [master]
   pull_request:
   workflow_dispatch:
-  schedule:
-    - cron: "17 6 * * *"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
