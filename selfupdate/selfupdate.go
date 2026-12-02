@@ -38,8 +38,9 @@ func CheckAndUpdate() error {
 
 	currentVer := CurrentVersion
 
-	// Check latest release
-	url := "https://api.github.com/repos/lugia19/Claude-WebExtension-Launcher/releases/latest"
+	// Check latest release. This fork's own releases, so an upstream update doesn't replace
+	// its changes (the usage JSON export, the tracker fork above).
+	url := "https://api.github.com/repos/TerminateNow/Claude-WebExtension-Launcher/releases/latest"
 	resp, err := utils.GetURL(url)
 	if err != nil {
 		return fmt.Errorf("failed to check for updates: %v", err)

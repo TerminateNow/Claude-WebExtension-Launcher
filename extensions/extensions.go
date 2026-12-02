@@ -18,7 +18,8 @@ type Extension struct {
 }
 
 var extensions = []Extension{
-	{Owner: "lugia19", Repo: "Claude-Usage-Extension", Folder: "usage-tracker"},
+	// TerminateNow's fork: adds the usage JSON file export (CUT_USAGE_JSON in wrapper.js).
+	{Owner: "TerminateNow", Repo: "Claude-Usage-Extension-Json", Folder: "usage-tracker"},
 	{Owner: "lugia19", Repo: "Claude-Toolbox", Folder: "userscript-toolbox"},
 }
 
