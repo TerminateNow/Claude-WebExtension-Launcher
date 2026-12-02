@@ -9,6 +9,23 @@ A custom installer for Claude Desktop that includes built-in extensions (and the
 - This project is neither affiliated with nor endorsed by Anthropic
 - You are responsible for ensuring your use complies with all applicable terms and agreements
 
+## About this fork
+
+This is a fork of [lugia19/Claude-WebExtension-Launcher](https://github.com/lugia19/Claude-WebExtension-Launcher). It differs from the original in these ways:
+
+- **Usage JSON file.** The launcher can write the Usage Tracker's 5-hour and 7-day usage limits to a JSON file, in the same format as the `rate_limits` part of Claude Code's status line input. Turn it on in the tracker's settings, under **Usage JSON file**. The write happens in `resources/injections/generic/wrapper.js` (the `CUT_USAGE_JSON` message).
+- **Usage Tracker from the fork.** The tracker is installed from [TerminateNow/Claude-Usage-Extension-Json](https://github.com/TerminateNow/Claude-Usage-Extension-Json), which has that setting. Claude QoL still comes from the original [lugia19/Claude-Toolbox](https://github.com/lugia19/Claude-Toolbox).
+- **Updates from the fork.** The launcher updates itself from this repository's releases, so an upstream release doesn't replace these changes. Upstream fixes arrive when they're merged into this fork (GitHub's **Sync fork** button) and released here.
+- **macOS builds off by default.** GitHub often has no macOS runner free for this fork, and builds used to wait about 15 minutes for one. The macOS builds and smoke tests only run when the repository variable `BUILD_MACOS` is `true` (Settings → Secrets and variables → Actions → Variables). Without it, releases have Windows and Linux zips only.
+- **No daily smoke test.** The smoke test runs on pushes, pull requests and from the Actions tab, but not on a schedule.
+
+### Releasing
+
+1. Bump `Version` in `main.go`. If anything under `resources/injections/` changed, also bump `PatchVersion` in `patcher/patcher.go`, or existing installs keep the old injected code.
+2. Merge to `master`.
+3. Under Releases → **Draft a new release**, create the tag `vX.Y.Z` (with the `v`, matching `Version`) on `master`, and publish it.
+4. The Build workflow builds the zips and attaches them to the release. Installed launchers update to it on their next start.
+
 ## Multi-instance
 
 You can run several copies of the client side by side, each with its own login, settings and sessions. Useful if you want multiple windows open, or if you have multiple accounts.
@@ -82,7 +99,7 @@ Running the launcher with `--debug` skips the window and shows everything in the
 > it detects the host and installs the native arm64 Claude automatically (Windows 11 on ARM).
 
 ### Quick Start
-Download the latest installer from [Releases](https://github.com/lugia19/Claude-WebExtension-Launcher/releases) and run it. The installer will handle everything automatically.
+Download the latest installer from [Releases](https://github.com/TerminateNow/Claude-WebExtension-Launcher/releases) and run it. The installer will handle everything automatically.
 
 On first run the launcher installs itself to a fixed place and runs from there from then on, so its shortcuts and updates always use the same path:
 
@@ -115,7 +132,7 @@ The installer provides:
 - **Latest Claude Desktop** - Automatically downloads and updates to the most recent supported version
 - **Custom Icon** - Distinguishes your extended installation from the standard client
 - **Extension Support** - Unpacks resources and enables extension loading capabilities. You can add your own unpacked extensions in the extensions folder. NOTE: Most extensions will need to be adapted to work.
-- **Pre-installed Extensions** - Includes [Usage Tracker](https://github.com/lugia19/Claude-Usage-Extension/) and [Claude QoL](https://github.com/lugia19/Claude-QoL)
+- **Pre-installed Extensions** - Includes [Usage Tracker](https://github.com/TerminateNow/Claude-Usage-Extension-Json) (this fork's version, with the usage JSON file) and [Claude QoL](https://github.com/lugia19/Claude-QoL)
 - **Automatic Updates** - Keeps both the client and extensions current
 - **Standalone Installation** - Runs independently alongside the official Claude Desktop
 

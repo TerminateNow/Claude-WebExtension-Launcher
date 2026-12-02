@@ -11,6 +11,10 @@
 # In this fork, macOS doesn't hold a release back: GitHub often has no macOS arm64
 # runner free for it, and the Windows and Linux zips are what it's used with. The
 # release gets the zips that were built; "Re-run failed jobs" adds macOS's later.
+#
+# The macOS jobs (here and in smoke.yml) only run when the repository variable
+# BUILD_MACOS is "true" (Settings -> Secrets and variables -> Actions -> Variables).
+# Without it they're skipped, so a run doesn't wait for a Mac that may never come.
 name: Build
 
 on:
@@ -98,6 +102,7 @@ jobs:
           retention-days: ${{ env.ARTIFACT_DAYS }}
 
   macos:
+    if: vars.BUILD_MACOS == 'true'
     needs: check-tag
     runs-on: macos-latest
     steps:
@@ -125,6 +130,7 @@ jobs:
   # The macos job builds the amd64 launcher on Apple silicon, so nothing runs it there;
   # this runs the tests on an Intel Mac. Patching and launching Claude is smoke.yml.
   macos-intel:
+    if: vars.BUILD_MACOS == 'true'
     needs: check-tag
     runs-on: macos-15-intel
     env:
@@ -141,7 +147,11 @@ jobs:
   # On a pull request, keep one comment linking the latest run's zips. Fork PRs get a
   # read-only token, so they're skipped.
   pr-artifacts:
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    # A skipped or failed macOS build doesn't stop the comment; its zip is just missing.
+    if: >-
+      !cancelled() && github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      needs.windows.result == 'success' && needs.linux.result == 'success'
     needs: [windows, linux, macos]
     runs-on: ubuntu-latest
     permissions:

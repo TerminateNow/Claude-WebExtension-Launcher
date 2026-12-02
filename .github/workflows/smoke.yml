@@ -22,7 +22,8 @@ jobs:
       matrix:
         # ubuntu-22.04: no user-namespace restriction, so Claude's sandbox needs no
         # AppArmor profile (and no password prompt to install one).
-        runner: [windows-latest, ubuntu-22.04, macos-latest, macos-15-intel]
+        # The macOS runners only with the BUILD_MACOS variable set to "true" (see build.yml).
+        runner: ${{ fromJSON(vars.BUILD_MACOS == 'true' && '["windows-latest", "ubuntu-22.04", "macos-latest", "macos-15-intel"]' || '["windows-latest", "ubuntu-22.04"]') }}
     runs-on: ${{ matrix.runner }}
     env:
       CGO_ENABLED: "1"
